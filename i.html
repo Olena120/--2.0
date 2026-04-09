@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mouse Drawing</title>
+
+    <style>
+        #canvas {
+            border: 1px solid black;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        button {
+            width: 50px;
+            height: 50px;
+            border: none;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        .red { background: red; }
+        .blue { background: blue; }
+        .green { background: green; }
+        .white { background: white; border: 1px solid black; }
+        .purple { background: purple; }
+        .black { background: black; }
+        .orange { background: orange; }
+        .brown { background: brown; }
+        .gray { background: gray; }
+        .pink { background: pink; }
+        .beige { background: beige; }
+        .eraser { background: lightgray; }
+    </style>
+</head>
+
+<body>
+
+<canvas
+    id="canvas"
+    width="800"
+    height="600"
+    onmousedown="startDrawing(event)"
+    onmousemove="draw(event)"
+    onmouseup="stopDrawing()"
+></canvas>
+
+<!-- Кольори -->
+<button class="red" onclick="changeColor('red')"></button>
+<button class="blue" onclick="changeColor('blue')"></button>
+<button class="green" onclick="changeColor('green')"></button>
+<button class="white" onclick="changeColor('white')"></button>
+<button class="purple" onclick="changeColor('purple')"></button>
+<button class="black" onclick="changeColor('black')"></button>
+<button class="orange" onclick="changeColor('orange')"></button>
+<button class="brown" onclick="changeColor('brown')"></button>
+<button class="gray" onclick="changeColor('gray')"></button>
+<button class="pink" onclick="changeColor('pink')"></button>
+<button class="beige" onclick="changeColor('beige')"></button>
+
+<!-- Стирачка -->
+<button class="eraser" onclick="enableEraser()">🧽</button>
+
+<br><br>
+
+<!-- Розмір кисті -->
+<label>Brush size:</label>
+<input type="range" id="brushSize" min="1" max="50" value="8">
+
+<!-- Прозорість -->
+<label>Opacity:</label>
+<input type="range" id="opacity" min="0" max="1" step="0.01" value="1">
+
+<script>
+    let canvas = document.getElementById("canvas");
+    let ctx = canvas.getContext("2d");
+
+    let isDrawing = false;
+    let currentColor = "black";
+    let brushSize = 8;
+    let opacity = 1;
+    let isEraser = false;
+
+    function startDrawing(event) {
+        isDrawing = true;
+
+        let x = event.offsetX;
+        let y = event.offsetY;
+
+        ctx.lineWidth = brushSize;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+    }
+
+    function draw(event) {
+        if (!isDrawing) return;
+
+        let x = event.offsetX;
+        let y = event.offsetY;
+
+        if (isEraser) {
+            ctx.globalCompositeOperation = "destination-out";
+            ctx.strokeStyle = "rgba(0,0,0,1)";
+        } else {
+            ctx.globalCompositeOperation = "source-over";
+            ctx.strokeStyle = getRGBA(currentColor, opacity);
+        }
+
+        ctx.lineTo(x, y);
+        ctx.stroke();
+    }
+
+    function stopDrawing() {
+        isDrawing = false;
+        ctx.beginPath();
+    }
+
+    function changeColor(color) {
+        currentColor = color;
+        isEraser = false;
+    }
+
+    function enableEraser() {
+        isEraser = true;
+    }
+
+    function getRGBA(color, alpha) {
+        const colors = {
+            red: [255,0,0],
+            blue: [0,0,255],
+            green: [0,128,0],
+            white: [255,255,255],
+            purple: [128,0,128],
+            black: [0,0,0],
+            orange: [255,165,0],
+            brown: [165,42,42],
+            gray: [128,128,128],
+            pink: [255,192,203],
+            beige: [245,245,220]
+        };
+
+        let rgb = colors[color] || [0,0,0];
+        return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
+    }
+
+    // Розмір кисті
+    document.getElementById("brushSize").addEventListener("input", function () {
+        brushSize = this.value;
+    });
+
+    // Прозорість
+    document.getElementById("opacity").addEventListener("input", function () {
+        opacity = this.value;
+    });
+</script>
+
+</body>
+</html>
